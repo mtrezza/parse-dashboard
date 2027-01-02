@@ -2482,6 +2482,25 @@ describe('Data browser', () => {
       expect(container.querySelectorAll('.tableRow')[0].textContent).toContain('new');
       expect(getByText('B')).toBeDefined();
     });
+
+    it('shows a new row once if it is saved while the rows are sorted', async () => {
+      await renderBrowser();
+      await click('Edit');
+      await click('Add a row');
+      await waitFor(() => expect(container.querySelectorAll('.tableRow')).toHaveLength(3));
+      heldResponses = [];
+      await click('Add');
+      await waitFor(() => expect(heldResponses).toHaveLength(1));
+      await click('name');
+      await waitFor(() => expect(heldResponses).toHaveLength(2));
+
+      // The new row is saved before the sorted rows arrive
+      heldResponses[0]();
+      await waitFor(() => getByText('Item with id \'new1\' created'));
+      heldResponses[1]();
+
+      await waitFor(() => expect(container.querySelectorAll('.tableRow')).toHaveLength(3));
+    });
   });
 
   it.each(['Other', 'Refresh'])(

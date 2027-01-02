@@ -1014,7 +1014,8 @@ class Browser extends DashboardView {
         } else {
           state.newObject = null;
           if (this.props.params.className === obj.className) {
-            this.state.data.unshift(obj);
+            // There are no rows while the table loads
+            this.state.data?.unshift(obj);
           }
           this.state.counts[obj.className] = this.getChangedCount(obj.className, 1);
         }
