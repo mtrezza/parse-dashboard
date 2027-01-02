@@ -1,3 +1,10 @@
+## [10.0.3-alpha.7](https://github.com/parse-community/parse-dashboard/compare/10.0.3-alpha.6...10.0.3-alpha.7) (2027-01-02)
+
+
+### Bug Fixes
+
+* Menu items run twice, so that settings stay unchanged or two tabs close ([#3658](https://github.com/parse-community/parse-dashboard/issues/3658)) ([ebadd0b](https://github.com/parse-community/parse-dashboard/commit/ebadd0bebbd2f6869373c0f28a44fb0bba2dd3ad))
+
 ## [10.0.3-alpha.6](https://github.com/parse-community/parse-dashboard/compare/10.0.3-alpha.5...10.0.3-alpha.6) (2027-01-02)
 
 
