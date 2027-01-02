@@ -18,7 +18,7 @@ import ParseApp from '../ParseApp';
 import ScriptManager from '../ScriptManager';
 import { setStoragePreference } from '../StoragePreferences';
 import { CurrentApp } from '../../context/currentApp';
-import { click, dispatchMouseEvent, waitFor } from './domHelpers';
+import { click, clickWithMouse, dispatchMouseEvent, waitFor } from './domHelpers';
 
 const configClass = 'DashboardConfig';
 const savedTab = { id: 'tab1', name: 'Tab 1', code: 'console.log(1);', saved: true, order: 0 };
@@ -203,6 +203,28 @@ describe.each([
     expect(await getScripts()).toEqual([
       { name: 'Tab 1', code: expect.any(String), order: 0, saved: undefined },
       { name: 'Tab 2', code: '', order: 1, saved: true },
+    ]);
+  });
+
+  it('closes one tab with the menu and keeps the code of the others', async () => {
+    const tabs = [1, 2, 3].map(number => ({
+      id: `tab${number}`,
+      name: `Tab ${number}`,
+      code: `console.log(${number});`,
+      saved: true,
+      order: number - 1,
+    }));
+    await showConsole(tabs);
+
+    await click('Edit');
+    await clickWithMouse('Close Tab');
+    await settle();
+
+    await waitFor(() => expect(getTabs()).toHaveLength(2));
+    expect(await getScripts()).toEqual([
+      stored({ ...tabs[0], order: undefined }),
+      stored({ ...tabs[1], order: 0 }),
+      stored({ ...tabs[2], order: 1 }),
     ]);
   });
 

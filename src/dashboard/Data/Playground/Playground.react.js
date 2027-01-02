@@ -1251,7 +1251,6 @@ export default function Playground() {
         <MenuItem
           text="New Tab"
           onClick={() => executeAndCloseMenu(createNewTab)}
-          disableMouseDown={true}
         />
         <MenuItem
           text="Rename Tab"
@@ -1322,7 +1321,6 @@ export default function Playground() {
                       reopenTab(savedTab);
                     }
                   }}
-                  disableMouseDown={true}
                 />
               );
             })

@@ -52,6 +52,18 @@ export async function click(text, options) {
   dispatchMouseEvent(await waitFor(() => getByText(text)), 'click', options);
 }
 
+// Clicks the element with the text like a mouse, which React renders between the press and the release of its button
+export async function clickWithMouse(text) {
+  const element = await waitFor(() => getByText(text));
+  dispatchMouseEvent(element, 'mousedown');
+  await new Promise(resolve => setTimeout(resolve, 5));
+  // An element that is gone by then gets no click
+  if (element.isConnected) {
+    dispatchMouseEvent(element, 'mouseup');
+    dispatchMouseEvent(element, 'click');
+  }
+}
+
 // Clicks the last element with the text as soon as it is there, such as an option of a menu
 export async function clickLast(text) {
   dispatchMouseEvent(await waitFor(() => getElement(text, 'findLast')), 'click');

@@ -20,7 +20,7 @@ import { ActionTypes } from '../stores/SchemaStore';
 import * as StateManager from '../stores/StateManager';
 import { getStore } from '../stores/StoreManager';
 import { CurrentApp } from '../../context/currentApp';
-import { click, clickLast, dispatchMouseEvent, enterText, getByText, waitFor } from './domHelpers';
+import { click, clickLast, clickWithMouse, dispatchMouseEvent, enterText, getByText, waitFor } from './domHelpers';
 
 jest.mock('copy-to-clipboard', () => jest.fn());
 // Dragging column headers is not tested here, and Jest can't load these ESM-only packages
@@ -491,8 +491,7 @@ describe('Data browser', () => {
     await waitFor(() => expect(schemas.Item.classLevelPermissions.addField).toEqual({}));
     await waitFor(() => expect(document.querySelector('[data-modal]')).toBeNull());
 
-    // The menu is still open
-    await click('Class Level Permissions');
+    await openPermissions();
     const checkbox = await waitFor(() => getByText('Add field').parentElement);
     expect(checkbox.querySelector('svg')).toBeNull();
   });
@@ -723,6 +722,42 @@ describe('Data browser', () => {
       expect(document.querySelector('.suggestions')).not.toBeNull();
     }
   );
+
+  describe('the menus of the toolbar', () => {
+    const isShown = text => [...document.querySelectorAll('.item')].some(item => item.textContent === text);
+
+    it.each([
+      [['Info Panel'], 'Auto-load first row', 'aggregationPanelAutoLoadFirstRow'],
+      [['Info Panel', 'Auto-scroll'], 'Enabled', 'aggregationPanelAutoScroll'],
+    ])('switch a setting in the submenu %j with one click', async (submenus, item, key) => {
+      await renderBrowser();
+      await click('Settings');
+      for (const submenu of submenus) {
+        dispatchMouseEvent(await waitFor(() => getByText(submenu)), 'mouseover');
+      }
+
+      await clickWithMouse(item);
+
+      await waitFor(() => expect(isShown(item)).toBe(false));
+      expect(window.localStorage.getItem(key)).toBe('true');
+    });
+
+    it.each([
+      ['Edit', 'Add a column', 'Add a new column'],
+      ['Data', 'Export all rows', 'Export all rows'],
+      ['Data', 'Import', 'Import into Item'],
+      ['Security', 'Class Level Permissions', 'Edit Class Level Permissions'],
+    ])('are closed when a dialog is opened with %s > %s', async (menu, item, title) => {
+      await renderBrowser();
+      await click(menu);
+      await waitFor(() => expect(isShown(item)).toBe(true));
+
+      await clickWithMouse(item);
+
+      await waitFor(() => expect(document.querySelector('[data-modal]').textContent).toContain(title));
+      expect(isShown(item)).toBe(false);
+    });
+  });
 
   it('clears the dialog to add a column when another one is added', async () => {
     await renderBrowser();

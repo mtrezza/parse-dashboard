@@ -8,7 +8,7 @@
 import React from 'react';
 import styles from 'components/BrowserMenu/BrowserMenu.scss';
 
-const MenuItem = ({ text, shortcut, disabled, active, greenActive, onClick, disableMouseDown = false, closeMenu, onItemHover }) => {
+const MenuItem = ({ text, shortcut, disabled, active, greenActive, onClick, closeMenu, onItemHover }) => {
   const classes = [styles.item];
   if (disabled) {
     classes.push(styles.disabled);
@@ -23,10 +23,7 @@ const MenuItem = ({ text, shortcut, disabled, active, greenActive, onClick, disa
   const handleClick = (e) => {
     if (!disabled && onClick) {
       onClick(e);
-      // If disableMouseDown is true and we have a closeMenu function, close the menu
-      if (disableMouseDown && closeMenu) {
-        closeMenu();
-      }
+      closeMenu?.();
     }
   };
 
@@ -34,7 +31,6 @@ const MenuItem = ({ text, shortcut, disabled, active, greenActive, onClick, disa
     <div
       className={classes.join(' ')}
       onClick={handleClick}
-      onMouseDown={disableMouseDown ? undefined : handleClick} // This is needed - onClick alone doesn't work in this context
       onMouseEnter={onItemHover}
       style={{
         position: 'relative',

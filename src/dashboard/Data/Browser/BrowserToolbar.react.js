@@ -375,26 +375,23 @@ const BrowserToolbar = ({
           disabled={isUnique || isPendingEditCloneRows}
           setCurrent={setCurrent}
         >
+          {/* No fragments here, because the menu passes `closeMenu` only to its direct children */}
           {enableExportData && (
-            <>
-              <MenuItem
-                disabled={!selectionLength}
-                text={`Export ${selectionLength} selected ${selectionLength <= 1 ? 'row' : 'rows'}`}
-                onClick={() => onExportSelectedRows(selection)}
-              />
-              <MenuItem
-                text={'Export all rows'}
-                onClick={() => onExportSelectedRows({ '*': true })}
-              />
-              <MenuItem text={'Export schema'} onClick={() => onExportSchema()} />
-            </>
+            <MenuItem
+              disabled={!selectionLength}
+              text={`Export ${selectionLength} selected ${selectionLength <= 1 ? 'row' : 'rows'}`}
+              onClick={() => onExportSelectedRows(selection)}
+            />
           )}
-          {!relation && (
-            <>
-              <Separator />
-              <MenuItem text={'Import'} onClick={() => onImport()} />
-            </>
+          {enableExportData && (
+            <MenuItem
+              text={'Export all rows'}
+              onClick={() => onExportSelectedRows({ '*': true })}
+            />
           )}
+          {enableExportData && <MenuItem text={'Export schema'} onClick={() => onExportSchema()} />}
+          {!relation && <Separator />}
+          {!relation && <MenuItem text={'Import'} onClick={() => onImport()} />}
         </BrowserMenu>
       )}
       {onAddRow && <div className={styles.toolbarSeparator} />}
@@ -556,7 +553,6 @@ const BrowserToolbar = ({
             </span>
           }
           onClick={toggleGraphPanel}
-          disableMouseDown={true}
         />
       </BrowserMenu>
       <div className={styles.toolbarSeparator} />
@@ -637,7 +633,6 @@ const BrowserToolbar = ({
         />
         <Separator />
         <MenuItem
-          disableMouseDown={true}
           text={
             <span>
               {reloadDataTableAfterScript && (
