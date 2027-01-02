@@ -2428,6 +2428,21 @@ describe('Data browser', () => {
       await waitFor(() => getByText('Save ACL'));
     });
 
+    it('changes the selected row in the dialog that is opened with the menu', async () => {
+      await renderBrowser();
+      selectRow('B');
+      await click('Edit');
+      await click('Edit this row with modal');
+      await waitFor(() => expect(document.querySelector('[data-modal]').textContent).toContain('Edit idB'));
+
+      const input = getDialogField('input');
+      input.focus();
+      enterText(input, 'edited');
+      input.blur();
+
+      await waitFor(() => expect(savedRows).toEqual([{ idB: { name: 'edited' } }]));
+    });
+
     it('keeps the text in a new row when an existing row is clicked', async () => {
       await renderBrowser();
       await click('Edit');

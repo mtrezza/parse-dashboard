@@ -180,7 +180,7 @@ const BrowserToolbar = ({
         <MenuItem
           disabled={selectionLength !== 1}
           text={'Edit this row with modal'}
-          onClick={onEditSelectedRow}
+          onClick={() => onEditSelectedRow()}
         />
         <Separator />
         <MenuItem
