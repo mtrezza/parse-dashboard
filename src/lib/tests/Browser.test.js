@@ -2436,11 +2436,25 @@ describe('Data browser', () => {
       await waitFor(() => expect(document.querySelector('[data-modal]').textContent).toContain('Edit idB'));
 
       const input = getDialogField('input');
+      expect(input.value).toBe('B');
       input.focus();
       enterText(input, 'edited');
       input.blur();
 
       await waitFor(() => expect(savedRows).toEqual([{ idB: { name: 'edited' } }]));
+    });
+
+    it('shows the new row in the dialog that is opened with the menu if it is selected', async () => {
+      await renderBrowser();
+      await click('Edit');
+      await click('Add a row');
+      await waitFor(() => expect(container.querySelectorAll('.tableRow')).toHaveLength(3));
+      dispatchMouseEvent(container.querySelector('.tableRow input[type="checkbox"]'), 'click');
+
+      await click('Edit');
+      await click('Edit this row with modal');
+
+      await waitFor(() => getByText('New Item'));
     });
 
     it('keeps the text in a new row when an existing row is clicked', async () => {

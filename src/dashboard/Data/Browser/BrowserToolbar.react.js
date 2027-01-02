@@ -29,6 +29,8 @@ const BrowserToolbar = ({
   filters,
   savedFilters,
   selection,
+  data,
+  newObject,
   relation,
   setCurrent,
   onFilterChange,
@@ -112,6 +114,8 @@ const BrowserToolbar = ({
   toggleReloadDataTableAfterScript,
 }) => {
   const selectionLength = Object.keys(selection).length;
+  // A row that is selected in an info panel can be missing in the table
+  const isSelectionInTable = [newObject, ...(data || [])].some(row => row && selection[row.id]);
   const isPendingEditCloneRows = editCloneRows && editCloneRows.length > 0;
   const details = [];
   if (count !== undefined) {
@@ -178,7 +182,7 @@ const BrowserToolbar = ({
         <Separator />
         <MenuItem text="Change pointer key" onClick={onShowPointerKey} />
         <MenuItem
-          disabled={selectionLength !== 1}
+          disabled={selectionLength !== 1 || !isSelectionInTable}
           text={'Edit this row with modal'}
           onClick={() => onEditSelectedRow()}
         />

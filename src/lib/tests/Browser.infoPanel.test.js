@@ -895,6 +895,25 @@ describe('Info panels of the data browser', () => {
     await waitFor(() => expect(getPanels()).toEqual(['No object selected.']));
   });
 
+  it('do not let a row be edited in the dialog that is not in the table anymore', async () => {
+    await renderBrowser();
+    await click('Hide 3 Panels');
+    rows.shift();
+    await click('Refresh');
+    await waitFor(() => expect(getTableCounts()).toHaveLength(3));
+    await click('Show 3 Panels');
+    await waitFor(() => expect(getPanels()).toHaveLength(3));
+
+    // Ticks row A, whose panel is still there
+    dispatchMouseEvent(getPanelHeader(0), 'mousedown');
+    await click('Edit');
+    await click('Edit this row with modal');
+    await new Promise(resolve => setTimeout(resolve, 100));
+
+    expect(document.querySelector('[data-modal]')).toBeNull();
+    expect(getTableCounts()).toHaveLength(3);
+  });
+
   it('show the data of a row that is selected with the arrow keys', async () => {
     await renderBrowser({ panelCount: 1 });
 
